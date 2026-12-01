@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive 24-day Scottish Curriculum for Excellence (CfE) EdTech Advent Calendar for Primary 3 to Primary 7 (First & Second Level).">
+  <title>Scottish EdTech Advent Calendar | CfE Primary P3–P7</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1930'/%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='none' stroke='%23f5c451' stroke-width='3'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23ffe28a' font-family='sans-serif' font-weight='bold'%3E24%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" href="#calendar-grid">Skip to Advent Calendar doors</a>
+
+  <!-- Gentle decorative snowfall canvas (non-interactive, aria-hidden) -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <!-- Confetti celebration canvas (non-interactive, aria-hidden) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Tartan Ribbon Top Trim -->
+  <div class="tartan-strip" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="utility-bar" role="region" aria-label="Accessibility and display preferences">
+        <div class="cfe-pill">
+          <span class="pill-star" aria-hidden="true">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>
+          <span>Scotland CfE Technologies • P3–P7 (First &amp; Second Level)</span>
+        </div>
+        <div class="utility-controls">
+          <button
+            type="button"
+            id="font-toggle"
+            class="utility-btn"
+            aria-pressed="false"
+            title="Switch between standard sans-serif and OpenDyslexic dyslexia-friendly font"
+          >
+            <span class="btn-icon" aria-hidden="true">Aa</span>
+            <span id="font-toggle-label">OpenDyslexic Font: Off</span>
+          </button>
+
+          <button
+            type="button"
+            id="snow-toggle"
+            class="utility-btn"
+            aria-pressed="true"
+            title="Toggle gentle background snowfall animation"
+          >
+            <span class="btn-icon" aria-hidden="true">❄️</span>
+            <span id="snow-toggle-label">Snowfall: On</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <p class="hero-eyebrow">Broad General Education • Digital Literacy &amp; Computing Science</p>
+        <h1 class="hero-title">Scottish Primary EdTech Advent Calendar</h1>
+        <p class="hero-subtitle">
+          Open a festive door each December day for 15-minute Quick Challenges, 45-minute Deep Dives, unplugged algorithms, coding quests, and interactive digital widgets!
+        </p>
+      </div>
+
+      <!-- Festive Progress Bar -->
+      <section class="progress-panel" aria-labelledby="progress-heading">
+        <div class="progress-header">
+          <div>
+            <h2 id="progress-heading" class="progress-title">
+              <span aria-hidden="true">🏅</span>
+              <span id="badge-count-text">0 / 24 Digital Badges Earned</span>
+            </h2>
+            <p id="date-status-text" class="progress-meta">Checking December calendar…</p>
+          </div>
+          <div class="progress-stats-right">
+            <span id="opened-count-pill" class="opened-pill">0 / 24 Doors Opened</span>
+            <button
+              type="button"
+              id="reset-progress-btn"
+              class="ghost-btn"
+              title="Clear saved opened doors and earned badges on this device"
+            >
+              Reset Progress
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="badge-progressbar"
+          class="progressbar-track"
+          role="progressbar"
+          aria-labelledby="progress-heading"
+          aria-valuemin="0"
+          aria-valuemax="24"
+          aria-valuenow="0"
+        >
+          <div id="badge-progressbar-fill" class="progressbar-fill" style="width: 0%"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Decorative Cosy Scottish Winter Highland Skyline -->
+    <div class="highland-skyline" aria-hidden="true">
+      <svg viewBox="0 0 1440 96" preserveAspectRatio="none" focusable="false">
+        <path fill="rgba(16, 36, 68, 0.75)" d="M0,96 L0,64 L110,28 L230,68 L360,20 L510,66 L640,32 L780,70 L930,18 L1090,64 L1230,30 L1360,60 L1440,42 L1440,96 Z"/>
+        <path fill="#081326" d="M0,96 L0,76 L160,48 L290,80 L430,44 L560,78 L670,54 L670,36 L682,36 L682,44 L694,44 L694,36 L706,36 L706,44 L718,44 L718,36 L730,36 L730,56 L840,80 L990,46 L1140,78 L1290,50 L1440,74 L1440,96 Z"/>
+        <!-- Warm glowing castle & cottage windows -->
+        <rect x="686" y="50" width="6" height="9" rx="2" fill="#ffd86b"/>
+        <rect x="708" y="50" width="6" height="9" rx="2" fill="#ffd86b"/>
+        <rect x="424" y="66" width="6" height="6" rx="1" fill="#ffd86b"/>
+        <rect x="434" y="66" width="6" height="6" rx="1" fill="#ffd86b"/>
+        <rect x="984" y="66" width="6" height="6" rx="1" fill="#ffd86b"/>
+        <rect x="994" y="66" width="6" height="6" rx="1" fill="#ffd86b"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- Active Teacher Preview Banner (shown only when Teacher Preview Mode is enabled) -->
+  <div id="teacher-banner" class="teacher-banner" hidden>
+    <div class="teacher-banner-inner">
+      <span>
+        <strong>🔓 Teacher Preview Mode Active:</strong> All 24 doors are unlocked for classroom planning and demonstrations.
+      </span>
+      <button type="button" id="exit-teacher-banner-btn" class="banner-close-btn">
+        Return to Pupil Date Lock
+      </button>
+    </div>
+  </div>
+
+  <main id="main-content" class="main-container">
+    <div class="grid-instructions" id="grid-instructions">
+      <p>
+        Select an unlocked golden door below to explore today's challenge, or filter by classroom setup to plan ahead.
+        <span class="sr-only">Use Tab or Arrow keys to move between visible doors, and press Enter or Space to open an unlocked door.</span>
+      </p>
+    </div>
+
+    <!-- Modality Filter Bar for Classroom Setup Planning -->
+    <section class="filter-bar-section" aria-labelledby="filter-bar-heading">
+      <div class="filter-bar-header">
+        <h2 id="filter-bar-heading" class="filter-bar-title">Filter by Classroom Setup:</h2>
+        <p id="filter-status-text" class="filter-status-text" aria-live="polite">
+          Showing all 24 days
+        </p>
+      </div>
+      <div
+        id="modality-filter-bar"
+        class="modality-filter-bar"
+        role="group"
+        aria-labelledby="filter-bar-heading"
+      >
+        <button
+          type="button"
+          class="filter-chip"
+          data-modality="all"
+          aria-pressed="true"
+        >
+          All Days (24)
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          data-modality="Unplugged / No Device"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">🧩</span>
+          <span class="filter-chip-label">Unplugged / No Device</span>
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          data-modality="Any Web Browser"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">🌐</span>
+          <span class="filter-chip-label">Any Web Browser</span>
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          data-modality="Camera / Mic"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">🎙️</span>
+          <span class="filter-chip-label">Camera / Mic</span>
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          data-modality="Coding / Logic"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">💻</span>
+          <span class="filter-chip-label">Coding / Logic</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 24-Door Responsive Grid (6x4 desktop, 2x12 mobile) -->
+    <section aria-label="24 Advent Calendar Doors">
+      <div
+        id="calendar-grid"
+        class="calendar-grid"
+        aria-describedby="grid-instructions"
+      >
+        <!-- Populated dynamically from challenges.json by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Live polite status region / toast for screen readers and gentle feedback -->
+  <div
+    id="status-toast"
+    class="status-toast"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  ></div>
+
+  <!-- Challenge Modal Dialog -->
+  <div
+    id="challenge-modal-backdrop"
+    class="modal-backdrop"
+    hidden
+  >
+    <div
+      id="challenge-modal"
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      aria-describedby="modal-summary"
+      tabindex="-1"
+    >
+      <div class="tartan-strip modal-tartan" aria-hidden="true"></div>
+
+      <div class="modal-topbar">
+        <div class="modal-badges">
+          <span id="modal-day-badge" class="day-pill">Day 1</span>
+          <span id="modal-modality-badge" class="modality-pill">Unplugged / No Device</span>
+          <span id="modal-type-badge" class="type-pill">Cyber Resilience</span>
+          <span id="modal-completed-pill" class="completed-pill" hidden>★ Badge Earned</span>
+        </div>
+        <button
+          type="button"
+          id="modal-close-btn"
+          class="icon-close-btn"
+          aria-label="Close challenge modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <span id="modal-icon" class="modal-emoji" aria-hidden="true">❄️</span>
+          <div>
+            <h2 id="modal-title" class="modal-title">Challenge Title</h2>
+            <p class="modal-cfe-line">
+              <strong id="modal-cfe-level">First &amp; Second Level</strong>
+              <span class="cfe-sep" aria-hidden="true">•</span>
+              <code id="modal-cfe-code" class="cfe-code-badge">TCH 1-14b</code>
+            </p>
+          </div>
+        </div>
+
+        <p id="modal-cfe-outcome" class="cfe-outcome-quote"></p>
+
+        <!-- Read Aloud Toolbar (Web Speech API) -->
+        <div class="speech-bar">
+          <button
+            type="button"
+            id="read-aloud-btn"
+            class="speech-btn"
+            aria-pressed="false"
+          >
+            <span id="read-aloud-icon" aria-hidden="true">🔊</span>
+            <span id="read-aloud-label">Read Aloud Instructions</span>
+          </button>
+          <span id="speech-status" class="speech-status" aria-live="polite">
+            Listen to today's challenge read aloud
+          </span>
+        </div>
+
+        <p id="modal-summary" class="modal-summary"></p>
+
+        <div class="challenge-cards">
+          <article class="task-card quick-card" aria-labelledby="quick-heading">
+            <div class="task-card-header">
+              <span class="task-time-badge">⏱️ 15 Mins</span>
+              <h3 id="quick-heading">Quick Challenge</h3>
+            </div>
+            <p id="modal-quick"></p>
+          </article>
+
+          <article class="task-card deep-card" aria-labelledby="deep-heading">
+            <div class="task-card-header">
+              <span class="task-time-badge deep-badge">🚀 45 Mins</span>
+              <h3 id="deep-heading">Deep Dive</h3>
+            </div>
+            <p id="modal-deep"></p>
+          </article>
+        </div>
+
+        <!-- Interactive Mini-Widget Mount Point (populated on widget days) -->
+        <section
+          id="modal-widget-section"
+          class="widget-section"
+          aria-labelledby="widget-heading"
+          hidden
+        >
+          <div class="widget-header">
+            <h3 id="widget-heading" class="widget-title">Interactive Classroom Lab</h3>
+            <span class="widget-tag">Hands-On Mini-Widget</span>
+          </div>
+          <div id="modal-widget-container" class="widget-container"></div>
+        </section>
+
+        <!-- Differentiated Teacher Note -->
+        <aside class="teacher-tip-box" aria-label="Classroom differentiation tip">
+          <strong>🍎 Teacher Differentiation Note:</strong>
+          <span id="modal-teacher-tip"></span>
+        </aside>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          id="complete-btn"
+          class="complete-btn"
+          aria-pressed="false"
+        >
+          <span id="complete-btn-icon" aria-hidden="true">🎉</span>
+          <span id="complete-btn-label">Mark as Complete &amp; Claim Digital Badge</span>
+        </button>
+        <button type="button" id="modal-done-close-btn" class="secondary-btn">
+          Back to Calendar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Entry Dialog for Teacher Preview Mode -->
+  <div
+    id="pin-modal-backdrop"
+    class="modal-backdrop pin-backdrop"
+    hidden
+  >
+    <div
+      id="pin-modal"
+      class="pin-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pin-modal-title"
+      aria-describedby="pin-modal-desc"
+      tabindex="-1"
+    >
+      <div class="tartan-strip modal-tartan" aria-hidden="true"></div>
+      <div class="pin-dialog-inner">
+        <div class="pin-header">
+          <h2 id="pin-modal-title">Teacher Preview Mode</h2>
+          <button
+            type="button"
+            id="pin-close-btn"
+            class="icon-close-btn"
+            aria-label="Close PIN dialog"
+          >
+            ✕
+          </button>
+        </div>
+        <p id="pin-modal-desc" class="pin-desc">
+          Enter the 4-digit educator PIN to unlock all 24 December doors for lesson planning or classroom demonstrations.
+          <span class="pin-hint" title="Default educator PIN is 1234">(Default PIN: <code>1234</code>)</span>
+        </p>
+
+        <form id="pin-form" class="pin-form" novalidate>
+          <label for="pin-input" class="pin-label">Educator PIN</label>
+          <input
+            type="password"
+            id="pin-input"
+            class="pin-input"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="8"
+            placeholder="••••"
+            required
+          >
+          <p id="pin-error" class="pin-error" role="alert" hidden>
+            Incorrect PIN. Hint: the default planning PIN is 1234.
+          </p>
+          <div class="pin-actions">
+            <button type="submit" class="complete-btn">Unlock All 24 Doors</button>
+            <button type="button" id="pin-cancel-btn" class="secondary-btn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Progress Confirmation Dialog -->
+  <div
+    id="reset-modal-backdrop"
+    class="modal-backdrop pin-backdrop"
+    hidden
+  >
+    <div
+      id="reset-modal"
+      class="pin-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reset-modal-title"
+      aria-describedby="reset-modal-desc"
+      tabindex="-1"
+    >
+      <div class="tartan-strip modal-tartan" aria-hidden="true"></div>
+      <div class="pin-dialog-inner">
+        <div class="pin-header">
+          <h2 id="reset-modal-title">Reset Saved Progress?</h2>
+          <button
+            type="button"
+            id="reset-close-btn"
+            class="icon-close-btn"
+            aria-label="Close reset confirmation dialog"
+          >
+            ✕
+          </button>
+        </div>
+        <p id="reset-modal-desc" class="pin-desc">
+          This will clear opened doors and earned Digital Badges saved in this browser so a new class or group can start fresh.
+        </p>
+        <div class="pin-actions">
+          <button type="button" id="confirm-reset-btn" class="danger-btn">Yes, Reset Progress</button>
+          <button type="button" id="cancel-reset-btn" class="secondary-btn">Keep Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="tartan-strip" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-info">
+        <p class="footer-brand">
+          <strong>Scottish Primary EdTech Advent Calendar</strong> • Built for Broad General Education (P3–P7, First &amp; Second Level)
+        </p>
+        <p class="footer-note">
+          Zero-dependency, privacy-friendly static web app — pupil progress stays strictly in local browser storage with zero tracking cookies.
+        </p>
+      </div>
+
+      <div class="footer-teacher-zone">
+        <button
+          type="button"
+          id="teacher-mode-btn"
+          class="teacher-toggle-btn"
+          aria-pressed="false"
+          title="Educator planning toggle — Default PIN: 1234"
+        >
+          <span id="teacher-mode-icon" aria-hidden="true">🔒</span>
+          <span id="teacher-mode-label">Teacher Preview Mode: Off</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
